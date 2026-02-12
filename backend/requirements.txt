@@ -1,0 +1,9 @@
+# Backend API - Runs real audit with user's Azure token
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+httpx>=0.26.0
+msal>=1.26.0
+python-multipart>=0.0.6
+
+# Encryption (from azure_finops_audit)
+cryptography>=41.0.0

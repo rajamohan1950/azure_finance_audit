@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Run Audit — Azure FinOps Audit</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    .run-content { max-width: 560px; margin: 0 auto; padding: 40px 24px; }
+    .run-content h1 { margin-bottom: 8px; }
+    .run-content .subtitle { color: var(--text-muted); margin-bottom: 32px; }
+    .step-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+    .step-card.complete { border-color: #22c55e; background: rgba(34, 197, 94, 0.08); }
+    .step-card.active { border-color: var(--accent); }
+    .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .step-num { width: 32px; height: 32px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .step-card.complete .step-num { background: #22c55e; }
+    .step-title { font-weight: 600; font-size: 1.1rem; }
+    .step-desc { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 16px; }
+    .perms-list { font-size: 0.9rem; color: var(--text-muted); margin: 12px 0; }
+    .perms-list li { margin-bottom: 4px; }
+    .back-link { display: inline-block; margin-bottom: 24px; color: var(--accent); text-decoration: none; }
+    .status-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; margin-top: 16px; }
+    .error-msg { color: #ef4444; background: rgba(239,68,68,0.1); padding: 12px; border-radius: 8px; margin-bottom: 16px; }
+    #step-connect, #step-audit, #step-results { display: none; }
+    #step-connect.show, #step-audit.show, #step-results.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="index.html" class="logo">Azure FinOps Audit</a>
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#requirements">Permissions</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="run-content">
+    <a href="index.html" class="back-link">← Back to Home</a>
+
+    <h1>Run Audit</h1>
+    <p class="subtitle">No installation. Everything from this website. Bare minimum permissions.</p>
+
+    <div id="error-box" class="error-msg" style="display: none;"></div>
+
+    <!-- Step 1: Start / Connect -->
+    <div id="step-start" class="step-card active">
+      <div class="step-header"><span class="step-num">1</span><span class="step-title">Connect to Azure</span></div>
+      <p class="step-desc">Sign in with your Azure account. We request only Reader + Cost Management Reader. Nothing is installed.</p>
+      <a id="btn-connect" href="/api/auth/login" class="btn btn-primary btn-block" style="text-align: center;">Connect to Azure</a>
+    </div>
+
+    <!-- Step 2: Enter passphrase & run -->
+    <div id="step-run" class="step-card" style="display: none;">
+      <div class="step-header"><span class="step-num">2</span><span class="step-title">Run Audit</span></div>
+      <p class="step-desc">Enter an encryption passphrase. You'll need it to decrypt the report. Only you hold the key.</p>
+      <form id="run-form">
+        <input type="hidden" id="auth-id" name="auth_id">
+        <div class="form-group">
+          <label for="passphrase">Encryption passphrase *</label>
+          <input type="password" id="passphrase" name="passphrase" required minlength="8" placeholder="Strong passphrase (min 8 chars)">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="btn-run">Run Audit</button>
+      </form>
+    </div>
+
+    <!-- Step 3: Audit Running -->
+    <div id="step-audit" class="step-card">
+      <div class="step-header"><span class="step-num">3</span><span class="step-title">Discovery Running</span></div>
+      <p class="step-desc">Real audit in progress. Read-only. Typically 2–4 hours for large estates.</p>
+      <div id="audit-status" class="status-box">Starting...</div>
+    </div>
+
+    <!-- Step 4: Results -->
+    <div id="step-results" class="step-card">
+      <div class="step-header"><span class="step-num">4</span><span class="step-title">Get Results</span></div>
+      <p class="step-desc">Your encrypted report is ready. Download and decrypt with your passphrase.</p>
+      <a id="btn-download" href="#" class="btn btn-primary">Download Encrypted Report</a>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container"><p>Azure FinOps Audit — No Install • Read-Only • Encrypted</p></div>
+  </footer>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(location.search);
+      const authId = params.get('auth_id');
+      const error = params.get('error');
+
+      if (error) {
+        document.getElementById('error-box').style.display = 'block';
+        document.getElementById('error-box').textContent = 'Error: ' + decodeURIComponent(error);
+      }
+
+      if (authId) {
+        document.getElementById('step-start').classList.add('complete');
+        document.getElementById('btn-connect').textContent = 'Connected ✓';
+        document.getElementById('btn-connect').href = '#';
+        document.getElementById('auth-id').value = authId;
+        document.getElementById('step-run').style.display = 'block';
+        document.getElementById('step-run').classList.add('active');
+      }
+
+      document.getElementById('run-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const authId = document.getElementById('auth-id').value;
+        const passphrase = document.getElementById('passphrase').value;
+        if (!authId || !passphrase) return;
+
+        document.getElementById('btn-run').disabled = true;
+        document.getElementById('btn-run').textContent = 'Starting...';
+
+        const formData = new FormData();
+        formData.append('auth_id', authId);
+        formData.append('passphrase', passphrase);
+
+        try {
+          const r = await fetch('/api/audit/run', {
+            method: 'POST',
+            body: formData,
+          });
+          const data = await r.json();
+          if (!r.ok) throw new Error(data.detail || 'Failed to start audit');
+
+          document.getElementById('step-run').classList.add('complete');
+          document.getElementById('step-audit').classList.add('show');
+          document.getElementById('step-audit').style.display = 'block';
+
+          pollStatus(data.job_id);
+        } catch (err) {
+          document.getElementById('error-box').style.display = 'block';
+          document.getElementById('error-box').textContent = err.message;
+          document.getElementById('btn-run').disabled = false;
+          document.getElementById('btn-run').textContent = 'Run Audit';
+        }
+      });
+
+      function pollStatus(jobId) {
+        const statusEl = document.getElementById('audit-status');
+        const interval = setInterval(async () => {
+          try {
+            const r = await fetch('/api/audit/status/' + jobId);
+            const data = await r.json();
+            statusEl.textContent = data.message || data.status || JSON.stringify(data);
+
+            if (data.status !== 'running' && data.success !== undefined) {
+              clearInterval(interval);
+              if (data.success) {
+                document.getElementById('step-audit').classList.add('complete');
+                document.getElementById('step-results').classList.add('show');
+                document.getElementById('step-results').style.display = 'block';
+                document.getElementById('btn-download').href = '/api/audit/download/' + jobId;
+                document.getElementById('btn-download').download = 'AUDIT_REPORT.enc';
+              } else {
+                statusEl.textContent = 'Error: ' + (data.error || 'Audit failed');
+              }
+            }
+          } catch (e) {
+            statusEl.textContent = 'Checking status...';
+          }
+        }, 2000);
+      }
+    })();
+  </script>
+</body>
+</html>

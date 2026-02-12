@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Run Audit — Azure FinOps Audit</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    .deploy-content { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+    .deploy-content h1 { margin-bottom: 24px; }
+    .deploy-content h2 { margin: 32px 0 16px; font-size: 1.25rem; }
+    .deploy-content p { color: var(--text-muted); margin-bottom: 16px; }
+    .deploy-content ul { margin: 0 0 24px; padding-left: 24px; }
+    .deploy-content li { margin-bottom: 8px; }
+    .warning { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--border); padding: 16px; border-radius: 8px; margin: 24px 0; }
+    .back-link { display: inline-block; margin-bottom: 24px; color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="index.html" class="logo">Azure FinOps Audit</a>
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="run.html">Run Audit</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="deploy-content">
+    <a href="index.html" class="back-link">← Back to Home</a>
+
+    <h1>No Installation Required</h1>
+
+    <p>Everything runs from the website. <strong>Nothing is installed on your premises.</strong></p>
+
+    <h2>Minimal Permissions</h2>
+    <p>Your Azure account only needs:</p>
+    <ul>
+      <li><strong>Reader</strong> on subscription(s)</li>
+      <li><strong>Cost Management Reader</strong></li>
+    </ul>
+    <p>Optional: <strong>Monitor Reader</strong> for idle/over-provisioned detection.</p>
+
+    <h2>What Happens</h2>
+    <ol>
+      <li>Click <a href="run.html">Run Audit</a></li>
+      <li>Sign in with Azure (OAuth)</li>
+      <li>Grant read-only permissions</li>
+      <li>Audit runs in the cloud (2–4 hours)</li>
+      <li>Download encrypted report + ARM templates</li>
+    </ol>
+
+    <div class="warning">
+      <strong>All results are AES-256 encrypted.</strong> Only you hold the passphrase.
+    </div>
+
+    <p><a href="run.html" class="btn btn-primary">Run Audit Now</a></p>
+  </div>
+
+  <footer class="footer">
+    <div class="container"><p>Azure FinOps Audit — No Install • Read-Only • Encrypted</p></div>
+  </footer>
+</body>
+</html>

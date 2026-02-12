@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuration Required</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container" style="padding: 60px 24px; text-align: center;">
+    <h1>Azure AD Configuration Required</h1>
+    <p>To run audits from the web, the backend needs an Azure AD app registration.</p>
+    <p>Set these environment variables:</p>
+    <pre style="background: #1f2937; padding: 16px; border-radius: 8px; text-align: left; overflow-x: auto;">
+AZURE_CLIENT_ID=your-app-client-id
+AZURE_CLIENT_SECRET=your-app-client-secret
+AZURE_TENANT_ID=your-tenant-id
+REDIRECT_URI=http://localhost:8000/api/auth/callback</pre>
+    <p><a href="https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app" target="_blank">Register an app in Azure Portal</a></p>
+    <p>Add API permission: <strong>Azure Service Management</strong> → <strong>user_impersonation</strong> (delegated)</p>
+    <p><a href="index.html">← Back to Home</a></p>
+  </div>
+</body>
+</html>

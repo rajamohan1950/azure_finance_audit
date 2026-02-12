@@ -1,0 +1,12 @@
+# Azure FinOps Audit System - Dependencies
+# Install: pip install -r requirements.txt --break-system-packages
+
+# Encryption
+cryptography>=41.0.0
+
+# Optional: Better key derivation (Argon2)
+# argon2-cffi>=23.1.0
+
+# Azure CLI must be installed separately:
+# https://docs.microsoft.com/en-us/cli/azure/install-azure-cli
+# And authenticated: az login

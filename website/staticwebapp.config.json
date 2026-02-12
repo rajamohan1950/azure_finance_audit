@@ -1,0 +1,12 @@
+{
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/deploy.html"]
+  },
+  "routes": [
+    {
+      "route": "/deploy",
+      "serve": "/deploy.html"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+# Run regression + unit tests on every push and PR
+name: Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          cd azure_finops_audit
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run unit tests
+        run: |
+          cd azure_finops_audit
+          pytest tests/unit -v -m unit --tb=short
+
+      - name: Run regression tests
+        run: |
+          cd azure_finops_audit
+          pytest tests/regression tests/reliability -v -m regression --tb=short
+
+      - name: Run integration tests
+        run: |
+          cd azure_finops_audit
+          pytest tests/integration -v -m integration --tb=short
+
+      - name: Run coverage
+        run: |
+          cd azure_finops_audit
+          pytest tests/unit tests/regression -v --cov=. --cov-report=xml --cov-report=term --cov-fail-under=60
